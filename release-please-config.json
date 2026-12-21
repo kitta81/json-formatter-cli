@@ -1,0 +1,33 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "packages": {
+    ".": {
+      "release-type": "node",
+      "package-name": "json-formatter-cli",
+      "changelog-sections": [
+        {
+          "type": "feat",
+          "section": "新機能"
+        },
+        {
+          "type": "fix",
+          "section": "修正"
+        },
+        {
+          "type": "perf",
+          "section": "改善"
+        },
+        {
+          "type": "ci",
+          "section": "CI",
+          "hidden": true
+        },
+        {
+          "type": "chore",
+          "section": "その他",
+          "hidden": true
+        }
+      ]
+    }
+  }
+}

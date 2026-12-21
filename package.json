@@ -1,0 +1,33 @@
+{
+  "name": "json-formatter-cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "標準入力やファイルのJSONを整形・検証し、キー抽出もできるCLI",
+  "bin": {
+    "json-formatter-cli": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "eslint .",
+    "prepare": "npm run build",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
+    "@typescript/native": "npm:typescript@^7.0.2",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "typescript": "npm:@typescript/typescript6@^6.0.0",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

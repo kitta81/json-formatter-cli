@@ -1,0 +1,132 @@
+/** JSONの解析・整形・抽出ロジック。CLI入出力から分離して単体テストする。 */
+
+export class JsonParseError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "JsonParseError";
+  }
+}
+
+/** テキストをJSONとして解析する。不正な場合は JsonParseError を投げる。 */
+export function parseJson(text: string): unknown {
+  if (text.trim() === "") {
+    throw new JsonParseError("入力が空です。JSONテキストを指定してください");
+  }
+  try {
+    return JSON.parse(text) as unknown;
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    throw new JsonParseError(`不正なJSONです: ${detail}`);
+  }
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** オブジェクトのキーを再帰的に昇順へ並べ替えた値を返す。 */
+export function sortKeysDeep(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map((item) => sortKeysDeep(item));
+  }
+  if (isPlainObject(value)) {
+    const sorted: Record<string, unknown> = {};
+    for (const key of Object.keys(value).sort()) {
+      sorted[key] = sortKeysDeep(value[key]);
+    }
+    return sorted;
+  }
+  return value;
+}
+
+export interface FormatOptions {
+  /** インデント幅（半角スペース数）。compact 時は無視される。 */
+  indent?: number;
+  /** 改行・空白なしの1行で出力する。 */
+  compact?: boolean;
+  /** キーを再帰的に昇順へ並べ替える。 */
+  sortKeys?: boolean;
+}
+
+/** 値をJSON文字列へ整形する（末尾改行は付けない）。 */
+export function formatJson(value: unknown, options: FormatOptions = {}): string {
+  const target = options.sortKeys ? sortKeysDeep(value) : value;
+  if (options.compact) {
+    return JSON.stringify(target);
+  }
+  return JSON.stringify(target, null, options.indent ?? 2);
+}
+
+/** トップレベルがオブジェクトならそのキー一覧を返す。それ以外はエラー。 */
+export function topLevelKeys(value: unknown): string[] {
+  if (!isPlainObject(value)) {
+    throw new Error("トップレベルがオブジェクトではないため、キーを一覧できません");
+  }
+  return Object.keys(value);
+}
+
+/**
+ * パス文字列をセグメントへ分解する。
+ * `a.b.0.c` と `a[0].b` の両方を受け付ける。
+ */
+export function parsePath(path: string): string[] {
+  const trimmed = path.trim();
+  if (trimmed === "") {
+    throw new Error("パスが空です");
+  }
+  const segments: string[] = [];
+  for (const part of trimmed.split(".")) {
+    if (part === "") {
+      throw new Error(`パスが不正です: ${path}`);
+    }
+    const match = /^([^[\]]*)((?:\[[^[\]]+\])*)$/.exec(part);
+    if (!match) {
+      throw new Error(`パスが不正です: ${path}`);
+    }
+    if (match[1] !== "") {
+      segments.push(match[1]);
+    }
+    const brackets = match[2].match(/\[([^[\]]+)\]/g) ?? [];
+    for (const bracket of brackets) {
+      segments.push(bracket.slice(1, -1));
+    }
+    if (match[1] === "" && brackets.length === 0) {
+      throw new Error(`パスが不正です: ${path}`);
+    }
+  }
+  return segments;
+}
+
+/** パスで値を抽出する。見つからない場合は undefined ではなくエラーを投げる。 */
+export function getByPath(value: unknown, path: string): unknown {
+  const segments = parsePath(path);
+  let current: unknown = value;
+  for (const segment of segments) {
+    if (Array.isArray(current)) {
+      if (!/^\d+$/.test(segment)) {
+        throw new Error(`パスが見つかりません: ${path}（"${segment}" は配列の添字ではありません）`);
+      }
+      const index = Number(segment);
+      if (index >= current.length) {
+        throw new Error(`パスが見つかりません: ${path}（添字 ${index} は範囲外です）`);
+      }
+      current = current[index];
+    } else if (isPlainObject(current)) {
+      if (!Object.prototype.hasOwnProperty.call(current, segment)) {
+        throw new Error(`パスが見つかりません: ${path}（キー "${segment}" がありません）`);
+      }
+      current = current[segment];
+    } else {
+      throw new Error(`パスが見つかりません: ${path}（"${segment}" の手前がオブジェクト／配列ではありません）`);
+    }
+  }
+  return current;
+}
+
+/** 抽出した値の表示文字列。文字列はそのまま、それ以外は整形したJSON。 */
+export function formatExtracted(value: unknown, options: FormatOptions = {}): string {
+  if (typeof value === "string") {
+    return value;
+  }
+  return formatJson(value, options);
+}
