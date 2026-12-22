@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { realpathSync } from "node:fs";
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import {
   formatExtracted,
@@ -28,6 +28,7 @@ const HELP = `JSON整形・検証CLI
   --indent <n>     インデント幅（0〜10、既定2）
   -c, --compact    改行・空白なしの1行で出力
   --sort-keys      キーを再帰的に昇順へ並べ替える
+  -o, --output <file>  結果を標準出力ではなくファイルへ書き出す
   -h, --help       このヘルプを表示
   -v, --version    バージョンを表示
 `;
@@ -40,6 +41,7 @@ export interface CliOptions {
   compact: boolean;
   sortKeys: boolean;
   file: string | undefined;
+  outputFile: string | undefined;
 }
 
 export function parseArgs(argv: string[]): CliOptions {
@@ -51,6 +53,7 @@ export function parseArgs(argv: string[]): CliOptions {
     compact: false,
     sortKeys: false,
     file: undefined,
+    outputFile: undefined,
   };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -74,6 +77,18 @@ export function parseArgs(argv: string[]): CliOptions {
           throw new Error("--get にはパスが必要です（例: --get user.name）");
         }
         options.getPath = value;
+        break;
+      }
+      case "-o":
+      case "--output": {
+        const value = argv[++i];
+        if (value === undefined || value.startsWith("-")) {
+          throw new Error("-o / --output には出力先ファイルが必要です");
+        }
+        if (options.outputFile !== undefined) {
+          throw new Error("出力先ファイルは1つだけ指定できます");
+        }
+        options.outputFile = value;
         break;
       }
       case "--indent": {
@@ -149,18 +164,28 @@ export async function main(argv: string[]): Promise<number> {
       compact: options.compact,
       sortKeys: options.sortKeys,
     };
+    let output: string;
     if (options.check) {
-      process.stdout.write("有効なJSONです\n");
+      output = "有効なJSONです\n";
     } else if (options.keys) {
       const keys = topLevelKeys(value);
-      if (keys.length > 0) {
-        process.stdout.write(keys.join("\n") + "\n");
-      }
+      output = keys.length > 0 ? keys.join("\n") + "\n" : "";
     } else if (options.getPath !== undefined) {
       const extracted = getByPath(value, options.getPath);
-      process.stdout.write(formatExtracted(extracted, formatOptions) + "\n");
+      output = formatExtracted(extracted, formatOptions) + "\n";
     } else {
-      process.stdout.write(formatJson(value, formatOptions) + "\n");
+      output = formatJson(value, formatOptions) + "\n";
+    }
+    if (options.outputFile !== undefined) {
+      try {
+        await writeFile(options.outputFile, output, "utf-8");
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        process.stderr.write(`${options.outputFile}: ${message}\n`);
+        return 1;
+      }
+    } else {
+      process.stdout.write(output);
     }
     return 0;
   } catch (error) {

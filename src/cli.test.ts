@@ -11,6 +11,7 @@ describe("parseArgs", () => {
       compact: false,
       sortKeys: false,
       file: undefined,
+      outputFile: undefined,
     });
   });
   it("ファイルとオプションを解釈する", () => {
@@ -30,6 +31,11 @@ describe("parseArgs", () => {
     expect(parseArgs(["--indent", "4"]).indent).toBe(4);
     expect(parseArgs(["--indent", "0"]).indent).toBe(0);
   });
+  it("-o / --output で出力先ファイルを指定できる", () => {
+    expect(parseArgs(["-o", "out.json"]).outputFile).toBe("out.json");
+    expect(parseArgs(["--output", "out.json", "data.json"]).outputFile).toBe("out.json");
+    expect(parseArgs(["--output", "out.json", "data.json"]).file).toBe("data.json");
+  });
   it("不正な指定はエラー", () => {
     expect(() => parseArgs(["--unknown"])).toThrow(/不明なオプション/);
     expect(() => parseArgs(["--get"])).toThrow(/--get にはパスが必要/);
@@ -39,5 +45,8 @@ describe("parseArgs", () => {
     expect(() => parseArgs(["a.json", "b.json"])).toThrow(/ファイルは1つだけ/);
     expect(() => parseArgs(["--check", "--keys"])).toThrow(/同時に指定できません/);
     expect(() => parseArgs(["--keys", "--get", "a"])).toThrow(/同時に指定できません/);
+    expect(() => parseArgs(["-o"])).toThrow(/出力先ファイルが必要/);
+    expect(() => parseArgs(["-o", "--compact"])).toThrow(/出力先ファイルが必要/);
+    expect(() => parseArgs(["-o", "a.json", "--output", "b.json"])).toThrow(/1つだけ/);
   });
 });

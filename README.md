@@ -45,6 +45,7 @@ $ echo '{"name":"taro","tags":["a","b"]}' | npx github:kitta81/json-formatter-cl
 - `--indent <n>` インデント幅（0〜10、既定2）
 - `-c` / `--compact` 改行・空白なしの1行で出力
 - `--sort-keys` キーを再帰的に昇順へ並べ替える
+- `-o <file>` / `--output <file>` 結果を標準出力ではなくファイルへ書き出す（上書き）
 - `-h` / `--help`、`-v` / `--version`
 
 `--check` / `--keys` / `--get` は同時に指定できません。不正なJSON、存在しないパス、不明なオプションは標準エラーに理由を出し、終了コード1で終えます。
