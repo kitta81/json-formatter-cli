@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/kitta81/json-formatter-cli/compare/json-formatter-cli-v0.2.0...json-formatter-cli-v0.3.0) (2026-12-22)
+
+
+### 新機能
+
+* -o/--output で出力先ファイルを指定できるようにする ([#3](https://github.com/kitta81/json-formatter-cli/issues/3)) ([cdc9f7f](https://github.com/kitta81/json-formatter-cli/commit/cdc9f7f12c4d050738db56e7ae39a79b75b751c7))
+
 ## [0.2.0](https://github.com/kitta81/json-formatter-cli/compare/json-formatter-cli-v0.1.0...json-formatter-cli-v0.2.0) (2026-12-21)
 
 
