@@ -164,18 +164,19 @@ export async function main(argv: string[]): Promise<number> {
       compact: options.compact,
       sortKeys: options.sortKeys,
     };
-    let output: string;
-    if (options.check) {
-      output = "有効なJSONです\n";
-    } else if (options.keys) {
-      const keys = topLevelKeys(value);
-      output = keys.length > 0 ? keys.join("\n") + "\n" : "";
-    } else if (options.getPath !== undefined) {
-      const extracted = getByPath(value, options.getPath);
-      output = formatExtracted(extracted, formatOptions) + "\n";
-    } else {
-      output = formatJson(value, formatOptions) + "\n";
-    }
+    const output = ((): string => {
+      if (options.check) {
+        return "有効なJSONです\n";
+      }
+      if (options.keys) {
+        const keys = topLevelKeys(value);
+        return keys.length > 0 ? keys.join("\n") + "\n" : "";
+      }
+      if (options.getPath !== undefined) {
+        return formatExtracted(getByPath(value, options.getPath), formatOptions) + "\n";
+      }
+      return formatJson(value, formatOptions) + "\n";
+    })();
     if (options.outputFile !== undefined) {
       try {
         await writeFile(options.outputFile, output, "utf-8");
