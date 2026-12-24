@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.0](https://github.com/kitta81/json-formatter-cli/compare/json-formatter-cli-v0.3.0...json-formatter-cli-v0.4.0) (2026-12-24)
+
+
+### 新機能
+
+* --depth（ネストの深さ表示）を追加する ([#6](https://github.com/kitta81/json-formatter-cli/issues/6)) ([c296876](https://github.com/kitta81/json-formatter-cli/commit/c296876e1f886ea45ab3b5a791e7171efec66632))
+* --minify（圧縮出力）を追加する ([#9](https://github.com/kitta81/json-formatter-cli/issues/9)) ([317bffd](https://github.com/kitta81/json-formatter-cli/commit/317bffd2497e8c5b99ad6bb424c15c1032ab2ff3))
+
 ## [0.3.0](https://github.com/kitta81/json-formatter-cli/compare/json-formatter-cli-v0.2.0...json-formatter-cli-v0.3.0) (2026-12-22)
 
 
