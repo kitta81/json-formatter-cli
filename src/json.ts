@@ -130,3 +130,33 @@ export function formatExtracted(value: unknown, options: FormatOptions = {}): st
   }
   return formatJson(value, options);
 }
+
+/**
+ * 最大のネスト深さを返す。スカラーは 0、空のオブジェクト／配列は 1、
+ * `{"a":{"b":1}}` は 2（オブジェクトの階層数）。
+ * 深い入力でも再帰で落ちないようスタックで辿る。
+ */
+export function jsonDepth(value: unknown): number {
+  if (!Array.isArray(value) && !isPlainObject(value)) return 0;
+  let max = 0;
+  // スカラーは積まず、コンテナだけを辿る（大きな入力での無駄な生成を避ける）
+  const stack: { value: unknown[] | Record<string, unknown>; depth: number }[] = [
+    { value, depth: 1 },
+  ];
+  while (stack.length > 0) {
+    const current = stack.pop() as {
+      value: unknown[] | Record<string, unknown>;
+      depth: number;
+    };
+    if (current.depth > max) max = current.depth;
+    const children = Array.isArray(current.value)
+      ? current.value
+      : Object.values(current.value);
+    for (const item of children) {
+      if (Array.isArray(item) || isPlainObject(item)) {
+        stack.push({ value: item, depth: current.depth + 1 });
+      }
+    }
+  }
+  return max;
+}

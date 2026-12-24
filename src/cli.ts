@@ -6,6 +6,7 @@ import {
   formatExtracted,
   formatJson,
   getByPath,
+  jsonDepth,
   parseJson,
   topLevelKeys,
 } from "./json.js";
@@ -24,6 +25,7 @@ const HELP = `JSON整形・検証CLI
 オプション:
   --check          検証のみ行う（有効なら「有効なJSONです」と表示）
   --keys           トップレベルキーを1行1件で一覧表示
+  --depth          ネストの深さを表示（スカラー=0、空の{} / []=1）
   --get <path>     パスの値を抽出（例: --get user.name / --get items[0].id）
   --indent <n>     インデント幅（0〜10、既定2）
   -c, --compact    改行・空白なしの1行で出力
@@ -36,6 +38,7 @@ const HELP = `JSON整形・検証CLI
 export interface CliOptions {
   check: boolean;
   keys: boolean;
+  depth: boolean;
   getPath: string | undefined;
   indent: number;
   compact: boolean;
@@ -48,6 +51,7 @@ export function parseArgs(argv: string[]): CliOptions {
   const options: CliOptions = {
     check: false,
     keys: false,
+    depth: false,
     getPath: undefined,
     indent: 2,
     compact: false,
@@ -63,6 +67,9 @@ export function parseArgs(argv: string[]): CliOptions {
         break;
       case "--keys":
         options.keys = true;
+        break;
+      case "--depth":
+        options.depth = true;
         break;
       case "-c":
       case "--compact":
@@ -115,9 +122,9 @@ export function parseArgs(argv: string[]): CliOptions {
         options.file = arg;
     }
   }
-  const modes = [options.check, options.keys, options.getPath !== undefined].filter(Boolean);
+  const modes = [options.check, options.keys, options.depth, options.getPath !== undefined].filter(Boolean);
   if (modes.length > 1) {
-    throw new Error("--check / --keys / --get は同時に指定できません");
+    throw new Error("--check / --keys / --depth / --get は同時に指定できません");
   }
   return options;
 }
@@ -167,6 +174,9 @@ export async function main(argv: string[]): Promise<number> {
     const output = ((): string => {
       if (options.check) {
         return "有効なJSONです\n";
+      }
+      if (options.depth) {
+        return `${jsonDepth(value)}\n`;
       }
       if (options.keys) {
         const keys = topLevelKeys(value);
