@@ -28,7 +28,7 @@ const HELP = `JSON整形・検証CLI
   --depth          ネストの深さを表示（スカラー=0、空の{} / []=1）
   --get <path>     パスの値を抽出（例: --get user.name / --get items[0].id）
   --indent <n>     インデント幅（0〜10、既定2）
-  -c, --compact    改行・空白なしの1行で出力
+  -c, --compact, --minify  改行・空白なしの1行で出力（--minify は --compact の別名）
   --sort-keys      キーを再帰的に昇順へ並べ替える
   -o, --output <file>  結果を標準出力ではなくファイルへ書き出す
   -h, --help       このヘルプを表示
@@ -73,6 +73,7 @@ export function parseArgs(argv: string[]): CliOptions {
         break;
       case "-c":
       case "--compact":
+      case "--minify":
         options.compact = true;
         break;
       case "--sort-keys":
