@@ -22,6 +22,9 @@ describe("parseArgs", () => {
     expect(options.file).toBe("data.json");
     expect(parseArgs(["-"]).file).toBe("-");
     expect(parseArgs(["-c"]).compact).toBe(true);
+    // --minify は --compact の別名
+    expect(parseArgs(["--minify"]).compact).toBe(true);
+    expect(parseArgs(["--minify", "--sort-keys", "data.json"]).sortKeys).toBe(true);
   });
   it("--check / --keys / --get を解釈する", () => {
     expect(parseArgs(["--check"]).check).toBe(true);
