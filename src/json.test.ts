@@ -3,6 +3,7 @@ import {
   formatExtracted,
   formatJson,
   getByPath,
+  jsonDepth,
   JsonParseError,
   parseJson,
   parsePath,
@@ -125,5 +126,21 @@ describe("formatExtracted", () => {
     expect(formatExtracted(3)).toBe("3");
     expect(formatExtracted({ a: 1 })).toBe('{\n  "a": 1\n}');
     expect(formatExtracted(null)).toBe("null");
+  });
+});
+
+describe("jsonDepth", () => {
+  it("スカラーは0、空のコンテナは1", () => {
+    expect(jsonDepth(42)).toBe(0);
+    expect(jsonDepth("x")).toBe(0);
+    expect(jsonDepth(null)).toBe(0);
+    expect(jsonDepth({})).toBe(1);
+    expect(jsonDepth([])).toBe(1);
+  });
+  it("最大のネスト深さを返す", () => {
+    expect(jsonDepth({ a: 1 })).toBe(1);
+    expect(jsonDepth({ a: { b: 1 } })).toBe(2);
+    expect(jsonDepth([1, [2, [3]]])).toBe(3);
+    expect(jsonDepth({ a: [1, { b: 2 }], c: 3 })).toBe(3);
   });
 });
