@@ -137,18 +137,25 @@ export function formatExtracted(value: unknown, options: FormatOptions = {}): st
  * 深い入力でも再帰で落ちないようスタックで辿る。
  */
 export function jsonDepth(value: unknown): number {
+  if (!Array.isArray(value) && !isPlainObject(value)) return 0;
   let max = 0;
-  const stack: { value: unknown; depth: number }[] = [{ value, depth: 0 }];
+  // スカラーは積まず、コンテナだけを辿る（大きな入力での無駄な生成を避ける）
+  const stack: { value: unknown[] | Record<string, unknown>; depth: number }[] = [
+    { value, depth: 1 },
+  ];
   while (stack.length > 0) {
-    const current = stack.pop() as { value: unknown; depth: number };
-    if (Array.isArray(current.value)) {
-      const depth = current.depth + 1;
-      if (depth > max) max = depth;
-      for (const item of current.value) stack.push({ value: item, depth });
-    } else if (isPlainObject(current.value)) {
-      const depth = current.depth + 1;
-      if (depth > max) max = depth;
-      for (const item of Object.values(current.value)) stack.push({ value: item, depth });
+    const current = stack.pop() as {
+      value: unknown[] | Record<string, unknown>;
+      depth: number;
+    };
+    if (current.depth > max) max = current.depth;
+    const children = Array.isArray(current.value)
+      ? current.value
+      : Object.values(current.value);
+    for (const item of children) {
+      if (Array.isArray(item) || isPlainObject(item)) {
+        stack.push({ value: item, depth: current.depth + 1 });
+      }
     }
   }
   return max;
