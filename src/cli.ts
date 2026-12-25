@@ -8,6 +8,7 @@ import {
   getByPath,
   jsonDepth,
   parseJson,
+  topLevelArrayLength,
   topLevelKeys,
 } from "./json.js";
 import { getVersion } from "./version.js";
@@ -26,6 +27,7 @@ const HELP = `JSON整形・検証CLI
   --check          検証のみ行う（有効なら「有効なJSONです」と表示）
   --keys           トップレベルキーを1行1件で一覧表示
   --depth          ネストの深さを表示（スカラー=0、空の{} / []=1）
+  --length         トップレベル配列の長さ（要素数）を表示
   --get <path>     パスの値を抽出（例: --get user.name / --get items[0].id）
   --indent <n>     インデント幅（0〜10、既定2）
   -c, --compact, --minify  改行・空白なしの1行で出力（--minify は --compact の別名）
@@ -39,6 +41,7 @@ export interface CliOptions {
   check: boolean;
   keys: boolean;
   depth: boolean;
+  length: boolean;
   getPath: string | undefined;
   indent: number;
   compact: boolean;
@@ -52,6 +55,7 @@ export function parseArgs(argv: string[]): CliOptions {
     check: false,
     keys: false,
     depth: false,
+    length: false,
     getPath: undefined,
     indent: 2,
     compact: false,
@@ -70,6 +74,9 @@ export function parseArgs(argv: string[]): CliOptions {
         break;
       case "--depth":
         options.depth = true;
+        break;
+      case "--length":
+        options.length = true;
         break;
       case "-c":
       case "--compact":
@@ -123,9 +130,15 @@ export function parseArgs(argv: string[]): CliOptions {
         options.file = arg;
     }
   }
-  const modes = [options.check, options.keys, options.depth, options.getPath !== undefined].filter(Boolean);
+  const modes = [
+    options.check,
+    options.keys,
+    options.depth,
+    options.length,
+    options.getPath !== undefined,
+  ].filter(Boolean);
   if (modes.length > 1) {
-    throw new Error("--check / --keys / --depth / --get は同時に指定できません");
+    throw new Error("--check / --keys / --depth / --length / --get は同時に指定できません");
   }
   return options;
 }
@@ -178,6 +191,9 @@ export async function main(argv: string[]): Promise<number> {
       }
       if (options.depth) {
         return `${jsonDepth(value)}\n`;
+      }
+      if (options.length) {
+        return `${topLevelArrayLength(value)}\n`;
       }
       if (options.keys) {
         const keys = topLevelKeys(value);

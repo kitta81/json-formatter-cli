@@ -57,6 +57,14 @@ export function formatJson(value: unknown, options: FormatOptions = {}): string 
   return JSON.stringify(target, null, options.indent ?? 2);
 }
 
+/** トップレベルが配列ならその要素数を返す。それ以外はエラー。 */
+export function topLevelArrayLength(value: unknown): number {
+  if (!Array.isArray(value)) {
+    throw new Error("トップレベルが配列ではないため、長さを表示できません");
+  }
+  return value.length;
+}
+
 /** トップレベルがオブジェクトならそのキー一覧を返す。それ以外はエラー。 */
 export function topLevelKeys(value: unknown): string[] {
   if (!isPlainObject(value)) {
