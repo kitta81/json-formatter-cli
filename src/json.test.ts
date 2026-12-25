@@ -8,6 +8,7 @@ import {
   parseJson,
   parsePath,
   sortKeysDeep,
+  topLevelArrayLength,
   topLevelKeys,
 } from "./json.js";
 
@@ -142,5 +143,20 @@ describe("jsonDepth", () => {
     expect(jsonDepth({ a: { b: 1 } })).toBe(2);
     expect(jsonDepth([1, [2, [3]]])).toBe(3);
     expect(jsonDepth({ a: [1, { b: 2 }], c: 3 })).toBe(3);
+  });
+});
+
+describe("topLevelArrayLength", () => {
+  it("トップレベル配列の要素数を返す", () => {
+    expect(topLevelArrayLength([1, 2, 3])).toBe(3);
+    expect(topLevelArrayLength([])).toBe(0);
+    expect(topLevelArrayLength([[1, 2], { a: 1 }])).toBe(2);
+  });
+
+  it("配列以外はエラーになる", () => {
+    expect(() => topLevelArrayLength({ a: 1 })).toThrow(/トップレベルが配列ではない/);
+    expect(() => topLevelArrayLength("abc")).toThrow(/トップレベルが配列ではない/);
+    expect(() => topLevelArrayLength(42)).toThrow(/トップレベルが配列ではない/);
+    expect(() => topLevelArrayLength(null)).toThrow(/トップレベルが配列ではない/);
   });
 });
