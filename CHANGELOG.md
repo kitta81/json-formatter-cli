@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/kitta81/json-formatter-cli/compare/json-formatter-cli-v0.4.0...json-formatter-cli-v0.5.0) (2026-12-25)
+
+
+### 新機能
+
+* --length オプションを追加する ([#11](https://github.com/kitta81/json-formatter-cli/issues/11)) ([e2490b6](https://github.com/kitta81/json-formatter-cli/commit/e2490b6d2f8313d68e6e1834dc19b92d110a5610))
+
 ## [0.4.0](https://github.com/kitta81/json-formatter-cli/compare/json-formatter-cli-v0.3.0...json-formatter-cli-v0.4.0) (2026-12-24)
 
 
