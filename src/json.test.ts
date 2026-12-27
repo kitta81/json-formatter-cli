@@ -10,6 +10,7 @@ import {
   sortKeysDeep,
   topLevelArrayLength,
   topLevelKeys,
+  topLevelType,
 } from "./json.js";
 
 describe("parseJson", () => {
@@ -158,5 +159,17 @@ describe("topLevelArrayLength", () => {
     expect(() => topLevelArrayLength("abc")).toThrow(/トップレベルが配列ではない/);
     expect(() => topLevelArrayLength(42)).toThrow(/トップレベルが配列ではない/);
     expect(() => topLevelArrayLength(null)).toThrow(/トップレベルが配列ではない/);
+  });
+});
+
+describe("topLevelType", () => {
+  it("トップレベルの型名を返す", () => {
+    expect(topLevelType({ a: 1 })).toBe("object");
+    expect(topLevelType([1, 2])).toBe("array");
+    expect(topLevelType("abc")).toBe("string");
+    expect(topLevelType(42)).toBe("number");
+    expect(topLevelType(true)).toBe("boolean");
+    expect(topLevelType(false)).toBe("boolean");
+    expect(topLevelType(null)).toBe("null");
   });
 });
