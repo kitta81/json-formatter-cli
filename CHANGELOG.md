@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/kitta81/json-formatter-cli/compare/json-formatter-cli-v0.5.0...json-formatter-cli-v0.6.0) (2026-12-27)
+
+
+### 新機能
+
+* --type オプションでトップレベルの型を表示する ([#14](https://github.com/kitta81/json-formatter-cli/issues/14)) ([88e9144](https://github.com/kitta81/json-formatter-cli/commit/88e9144bff682d74d049fb6c3764adebf3a1edb3))
+
 ## [0.5.0](https://github.com/kitta81/json-formatter-cli/compare/json-formatter-cli-v0.4.0...json-formatter-cli-v0.5.0) (2026-12-25)
 
 
