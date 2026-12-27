@@ -168,3 +168,17 @@ export function jsonDepth(value: unknown): number {
   }
   return max;
 }
+
+/** トップレベルの型名（object / array / string / number / boolean / null）を返す。 */
+export function topLevelType(
+  value: unknown,
+): "object" | "array" | "string" | "number" | "boolean" | "null" {
+  if (value === null) return "null";
+  if (Array.isArray(value)) return "array";
+  if (isPlainObject(value)) return "object";
+  const type = typeof value;
+  if (type === "string" || type === "number" || type === "boolean") {
+    return type;
+  }
+  throw new Error(`想定外の型です: ${type}`);
+}
