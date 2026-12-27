@@ -176,6 +176,9 @@ export function topLevelType(
   if (value === null) return "null";
   if (Array.isArray(value)) return "array";
   if (isPlainObject(value)) return "object";
-  // JSON.parse の結果はここまでで string / number / boolean のいずれか
-  return typeof value as "string" | "number" | "boolean";
+  const type = typeof value;
+  if (type === "string" || type === "number" || type === "boolean") {
+    return type;
+  }
+  throw new Error(`想定外の型です: ${type}`);
 }

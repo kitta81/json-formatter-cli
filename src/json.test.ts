@@ -172,4 +172,9 @@ describe("topLevelType", () => {
     expect(topLevelType(false)).toBe("boolean");
     expect(topLevelType(null)).toBe("null");
   });
+
+  it("JSONにない型はエラーになる", () => {
+    expect(() => topLevelType(undefined)).toThrow(/想定外の型/);
+    expect(() => topLevelType(() => 1)).toThrow(/想定外の型/);
+  });
 });
