@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.0](https://github.com/kitta81/json-formatter-cli/compare/json-formatter-cli-v0.6.0...json-formatter-cli-v0.7.0) (2026-12-28)
+
+
+### 新機能
+
+* トップレベルのキー数・要素数を表示する --count オプションを追加する ([#17](https://github.com/kitta81/json-formatter-cli/issues/17)) ([0f8a099](https://github.com/kitta81/json-formatter-cli/commit/0f8a099732da94ed7fcf3f105aba4c6301cee8ab))
+* トップレベルの値を一覧表示する --values オプションを追加する ([#20](https://github.com/kitta81/json-formatter-cli/issues/20)) ([eb0374f](https://github.com/kitta81/json-formatter-cli/commit/eb0374f8fdd6957162518de1ff58855440af4719))
+
 ## [0.6.0](https://github.com/kitta81/json-formatter-cli/compare/json-formatter-cli-v0.5.0...json-formatter-cli-v0.6.0) (2026-12-27)
 
 
