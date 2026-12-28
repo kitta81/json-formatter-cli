@@ -10,6 +10,7 @@ import {
   parsePath,
   sortKeysDeep,
   topLevelArrayLength,
+  topLevelStringLength,
   topLevelCount,
   topLevelKeys,
   topLevelValues,
@@ -162,6 +163,20 @@ describe("topLevelArrayLength", () => {
     expect(() => topLevelArrayLength("abc")).toThrow(/トップレベルが配列ではない/);
     expect(() => topLevelArrayLength(42)).toThrow(/トップレベルが配列ではない/);
     expect(() => topLevelArrayLength(null)).toThrow(/トップレベルが配列ではない/);
+  });
+});
+
+describe("topLevelStringLength", () => {
+  it("トップレベル文字列のコードポイント数を返す", () => {
+    expect(topLevelStringLength("hello")).toBe(5);
+    expect(topLevelStringLength("")).toBe(0);
+    expect(topLevelStringLength("🍎🍊a")).toBe(3);
+  });
+  it("文字列以外はエラーになる", () => {
+    expect(() => topLevelStringLength([1, 2])).toThrow(/トップレベルが文字列ではない/);
+    expect(() => topLevelStringLength({ a: 1 })).toThrow(/トップレベルが文字列ではない/);
+    expect(() => topLevelStringLength(42)).toThrow(/トップレベルが文字列ではない/);
+    expect(() => topLevelStringLength(null)).toThrow(/トップレベルが文字列ではない/);
   });
 });
 

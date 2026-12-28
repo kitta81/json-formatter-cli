@@ -8,6 +8,7 @@ describe("parseArgs", () => {
       keys: false,
       depth: false,
       length: false,
+      strlen: false,
       type: false,
       count: false,
       values: false,
@@ -36,6 +37,7 @@ describe("parseArgs", () => {
     expect(parseArgs(["--get", "user.name"]).getPath).toBe("user.name");
     expect(parseArgs(["--depth"]).depth).toBe(true);
     expect(parseArgs(["--length"]).length).toBe(true);
+    expect(parseArgs(["--strlen"]).strlen).toBe(true);
     expect(parseArgs(["--type"]).type).toBe(true);
     expect(parseArgs(["--count"]).count).toBe(true);
     expect(parseArgs(["--values"]).values).toBe(true);
@@ -68,6 +70,8 @@ describe("parseArgs", () => {
     expect(() => parseArgs(["--count", "--length"])).toThrow(/同時に指定できません/);
     expect(() => parseArgs(["--values", "--keys"])).toThrow(/同時に指定できません/);
     expect(() => parseArgs(["--values", "--count"])).toThrow(/同時に指定できません/);
+    expect(() => parseArgs(["--strlen", "--length"])).toThrow(/同時に指定できません/);
+    expect(() => parseArgs(["--strlen", "--get", "a"])).toThrow(/同時に指定できません/);
     expect(() => parseArgs(["-o"])).toThrow(/出力先ファイルが必要/);
     expect(() => parseArgs(["-o", "--compact"])).toThrow(/出力先ファイルが必要/);
     expect(() => parseArgs(["-o", "a.json", "--output", "b.json"])).toThrow(/1つだけ/);

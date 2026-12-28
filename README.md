@@ -28,6 +28,9 @@ echo '{"a":{"b":[1]}}' | npx github:kitta81/json-formatter-cli --depth
 # トップレベル配列の長さを表示
 echo '[1,2,3]' | npx github:kitta81/json-formatter-cli --length
 
+# トップレベル文字列の長さを表示
+echo '"hello"' | npx github:kitta81/json-formatter-cli --strlen
+
 # トップレベルの型を表示
 echo '[1,2,3]' | npx github:kitta81/json-formatter-cli --type
 
@@ -61,6 +64,7 @@ $ echo '{"name":"taro","tags":["a","b"]}' | npx github:kitta81/json-formatter-cl
 - `--keys` トップレベルキーを1行1件で一覧表示
 - `--depth` ネストの深さを表示（スカラー=0、空の `{}` / `[]`=1、`{"a":{"b":1}}`=2）
 - `--length` トップレベル配列の長さ（要素数）を表示。配列以外はエラー
+- `--strlen` トップレベル文字列の長さ（コードポイント数、サロゲートペアは1文字）を表示。文字列以外はエラー
 - `--type` トップレベルの型（object / array / string / number / boolean / null）を表示
 - `--count` トップレベルのキー数（オブジェクト）／要素数（配列）を表示。スカラーはエラー
 - `--values` トップレベルの値（オブジェクト）／要素（配列）を1行1件で一覧表示。文字列はそのまま、それ以外は1行JSON。スカラーはエラー
@@ -71,7 +75,7 @@ $ echo '{"name":"taro","tags":["a","b"]}' | npx github:kitta81/json-formatter-cl
 - `-o <file>` / `--output <file>` 結果を標準出力ではなくファイルへ書き出す（上書き）
 - `-h` / `--help`、`-v` / `--version`
 
-`--check` / `--keys` / `--depth` / `--length` / `--type` / `--count` / `--values` / `--get` は同時に指定できません。不正なJSON、存在しないパス、不明なオプションは標準エラーに理由を出し、終了コード1で終えます。
+`--check` / `--keys` / `--depth` / `--length` / `--strlen` / `--type` / `--count` / `--values` / `--get` は同時に指定できません。不正なJSON、存在しないパス、不明なオプションは標準エラーに理由を出し、終了コード1で終えます。
 
 ## 開発
 
