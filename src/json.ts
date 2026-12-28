@@ -65,6 +65,14 @@ export function topLevelArrayLength(value: unknown): number {
   return value.length;
 }
 
+/** トップレベルが文字列ならそのコードポイント数を返す。それ以外はエラー。 */
+export function topLevelStringLength(value: unknown): number {
+  if (typeof value !== "string") {
+    throw new Error("トップレベルが文字列ではないため、文字列の長さを表示できません");
+  }
+  return [...value].length;
+}
+
 /** トップレベルがオブジェクトなら値一覧（キー出現順）、配列なら要素一覧を返す。スカラーはエラー。 */
 export function topLevelValues(value: unknown): unknown[] {
   if (Array.isArray(value)) {

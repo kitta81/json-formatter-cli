@@ -10,6 +10,7 @@ import {
   jsonDepth,
   parseJson,
   topLevelArrayLength,
+  topLevelStringLength,
   topLevelCount,
   topLevelKeys,
   topLevelValues,
@@ -32,6 +33,7 @@ const HELP = `JSON整形・検証CLI
   --keys           トップレベルキーを1行1件で一覧表示
   --depth          ネストの深さを表示（スカラー=0、空の{} / []=1）
   --length         トップレベル配列の長さ（要素数）を表示
+  --strlen         トップレベル文字列の長さ（コードポイント数）を表示
   --type           トップレベルの型（object / array / string / number / boolean / null）を表示
   --count          トップレベルのキー数（オブジェクト）／要素数（配列）を表示
   --values         トップレベルの値（オブジェクト）／要素（配列）を1行1件で一覧表示
@@ -49,6 +51,7 @@ export interface CliOptions {
   keys: boolean;
   depth: boolean;
   length: boolean;
+  strlen: boolean;
   type: boolean;
   count: boolean;
   values: boolean;
@@ -66,6 +69,7 @@ export function parseArgs(argv: string[]): CliOptions {
     keys: false,
     depth: false,
     length: false,
+    strlen: false,
     type: false,
     count: false,
     values: false,
@@ -90,6 +94,9 @@ export function parseArgs(argv: string[]): CliOptions {
         break;
       case "--length":
         options.length = true;
+        break;
+      case "--strlen":
+        options.strlen = true;
         break;
       case "--type":
         options.type = true;
@@ -157,6 +164,7 @@ export function parseArgs(argv: string[]): CliOptions {
     options.keys,
     options.depth,
     options.length,
+    options.strlen,
     options.type,
     options.count,
     options.values,
@@ -164,7 +172,7 @@ export function parseArgs(argv: string[]): CliOptions {
   ].filter(Boolean);
   if (modes.length > 1) {
     throw new Error(
-      "--check / --keys / --depth / --length / --type / --count / --values / --get は同時に指定できません",
+      "--check / --keys / --depth / --length / --strlen / --type / --count / --values / --get は同時に指定できません",
     );
   }
   return options;
@@ -221,6 +229,9 @@ export async function main(argv: string[]): Promise<number> {
       }
       if (options.length) {
         return `${topLevelArrayLength(value)}\n`;
+      }
+      if (options.strlen) {
+        return `${topLevelStringLength(value)}\n`;
       }
       if (options.type) {
         return `${topLevelType(value)}\n`;
