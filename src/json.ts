@@ -65,6 +65,28 @@ export function topLevelArrayLength(value: unknown): number {
   return value.length;
 }
 
+/** トップレベルがオブジェクトなら値一覧（キー出現順）、配列なら要素一覧を返す。スカラーはエラー。 */
+export function topLevelValues(value: unknown): unknown[] {
+  if (Array.isArray(value)) {
+    return [...value];
+  }
+  if (isPlainObject(value)) {
+    return Object.values(value);
+  }
+  throw new Error("トップレベルがオブジェクト／配列ではないため、値を一覧できません");
+}
+
+/**
+ * 値一覧の1件分の表示文字列。文字列はそのまま、それ以外は1行JSON。
+ * sortKeys 指定時はネストしたオブジェクトのキーを再帰的に昇順へ並べ替える。
+ */
+export function formatValueLine(value: unknown, options: { sortKeys?: boolean } = {}): string {
+  if (typeof value === "string") {
+    return value;
+  }
+  return formatJson(value, { compact: true, sortKeys: options.sortKeys });
+}
+
 /** トップレベルがオブジェクトならそのキー一覧を返す。それ以外はエラー。 */
 /** トップレベルがオブジェクトならキー数、配列なら要素数を返す。スカラーはエラー。 */
 export function topLevelCount(value: unknown): number {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   formatExtracted,
+  formatValueLine,
   formatJson,
   getByPath,
   jsonDepth,
@@ -11,6 +12,7 @@ import {
   topLevelArrayLength,
   topLevelCount,
   topLevelKeys,
+  topLevelValues,
   topLevelType,
 } from "./json.js";
 
@@ -196,5 +198,36 @@ describe("topLevelCount", () => {
     expect(() => topLevelCount(42)).toThrow(/件数を表示できません/);
     expect(() => topLevelCount(null)).toThrow(/件数を表示できません/);
     expect(() => topLevelCount(true)).toThrow(/件数を表示できません/);
+  });
+});
+
+describe("topLevelValues", () => {
+  it("オブジェクトの値をキー出現順に返す", () => {
+    expect(topLevelValues({ name: "taro", age: 20 })).toEqual(["taro", 20]);
+    expect(topLevelValues({})).toEqual([]);
+  });
+
+  it("配列の要素を返す", () => {
+    expect(topLevelValues([1, "a", null])).toEqual([1, "a", null]);
+    expect(topLevelValues([])).toEqual([]);
+  });
+
+  it("スカラーはエラー", () => {
+    expect(() => topLevelValues("text")).toThrow(/値を一覧できません/);
+    expect(() => topLevelValues(42)).toThrow(/値を一覧できません/);
+    expect(() => topLevelValues(null)).toThrow(/値を一覧できません/);
+  });
+});
+
+describe("formatValueLine", () => {
+  it("文字列はそのまま、それ以外は1行JSONで返す", () => {
+    expect(formatValueLine("taro")).toBe("taro");
+    expect(formatValueLine(20)).toBe("20");
+    expect(formatValueLine(null)).toBe("null");
+    expect(formatValueLine({ b: 1, a: [2] })).toBe('{"b":1,"a":[2]}');
+  });
+
+  it("sortKeys 指定時はキーを昇順に並べ替える", () => {
+    expect(formatValueLine({ b: 1, a: 2 }, { sortKeys: true })).toBe('{"a":2,"b":1}');
   });
 });

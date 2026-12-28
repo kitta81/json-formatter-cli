@@ -10,6 +10,7 @@ describe("parseArgs", () => {
       length: false,
       type: false,
       count: false,
+      values: false,
       getPath: undefined,
       indent: 2,
       compact: false,
@@ -37,6 +38,7 @@ describe("parseArgs", () => {
     expect(parseArgs(["--length"]).length).toBe(true);
     expect(parseArgs(["--type"]).type).toBe(true);
     expect(parseArgs(["--count"]).count).toBe(true);
+    expect(parseArgs(["--values"]).values).toBe(true);
   });
   it("--indent を解釈する", () => {
     expect(parseArgs(["--indent", "4"]).indent).toBe(4);
@@ -64,6 +66,8 @@ describe("parseArgs", () => {
     expect(() => parseArgs(["--type", "--get", "a"])).toThrow(/同時に指定できません/);
     expect(() => parseArgs(["--count", "--keys"])).toThrow(/同時に指定できません/);
     expect(() => parseArgs(["--count", "--length"])).toThrow(/同時に指定できません/);
+    expect(() => parseArgs(["--values", "--keys"])).toThrow(/同時に指定できません/);
+    expect(() => parseArgs(["--values", "--count"])).toThrow(/同時に指定できません/);
     expect(() => parseArgs(["-o"])).toThrow(/出力先ファイルが必要/);
     expect(() => parseArgs(["-o", "--compact"])).toThrow(/出力先ファイルが必要/);
     expect(() => parseArgs(["-o", "a.json", "--output", "b.json"])).toThrow(/1つだけ/);

@@ -34,6 +34,9 @@ echo '[1,2,3]' | npx github:kitta81/json-formatter-cli --type
 # トップレベルのキー数・要素数を表示
 echo '{"name":"taro","age":20}' | npx github:kitta81/json-formatter-cli --count
 
+# トップレベルの値を一覧表示
+echo '{"name":"taro","age":20}' | npx github:kitta81/json-formatter-cli --values
+
 # パスの値を抽出（文字列はそのまま、それ以外は整形JSON）
 echo '{"user":{"name":"taro"}}' | npx github:kitta81/json-formatter-cli --get user.name
 echo '{"items":[{"id":1}]}' | npx github:kitta81/json-formatter-cli --get items[0].id
@@ -60,6 +63,7 @@ $ echo '{"name":"taro","tags":["a","b"]}' | npx github:kitta81/json-formatter-cl
 - `--length` トップレベル配列の長さ（要素数）を表示。配列以外はエラー
 - `--type` トップレベルの型（object / array / string / number / boolean / null）を表示
 - `--count` トップレベルのキー数（オブジェクト）／要素数（配列）を表示。スカラーはエラー
+- `--values` トップレベルの値（オブジェクト）／要素（配列）を1行1件で一覧表示。文字列はそのまま、それ以外は1行JSON。スカラーはエラー
 - `--get <path>` パスの値を抽出（`a.b.0.c` / `a[0].b` 形式）
 - `--indent <n>` インデント幅（0〜10、既定2）
 - `-c` / `--compact` / `--minify` 改行・空白なしの1行で出力（`--minify` は `--compact` の別名）
@@ -67,7 +71,7 @@ $ echo '{"name":"taro","tags":["a","b"]}' | npx github:kitta81/json-formatter-cl
 - `-o <file>` / `--output <file>` 結果を標準出力ではなくファイルへ書き出す（上書き）
 - `-h` / `--help`、`-v` / `--version`
 
-`--check` / `--keys` / `--depth` / `--length` / `--type` / `--count` / `--get` は同時に指定できません。不正なJSON、存在しないパス、不明なオプションは標準エラーに理由を出し、終了コード1で終えます。
+`--check` / `--keys` / `--depth` / `--length` / `--type` / `--count` / `--values` / `--get` は同時に指定できません。不正なJSON、存在しないパス、不明なオプションは標準エラーに理由を出し、終了コード1で終えます。
 
 ## 開発
 
