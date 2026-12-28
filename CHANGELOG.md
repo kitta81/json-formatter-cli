@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/kitta81/json-formatter-cli/compare/json-formatter-cli-v0.7.0...json-formatter-cli-v0.8.0) (2026-12-28)
+
+
+### 新機能
+
+* --strlenでトップレベル文字列の長さを表示する ([#22](https://github.com/kitta81/json-formatter-cli/issues/22)) ([71ca183](https://github.com/kitta81/json-formatter-cli/commit/71ca183005dc0e494146450c08ac43a8b6ea27ce))
+
 ## [0.7.0](https://github.com/kitta81/json-formatter-cli/compare/json-formatter-cli-v0.6.0...json-formatter-cli-v0.7.0) (2026-12-28)
 
 
