@@ -12,6 +12,7 @@ import {
   topLevelArrayLength,
   topLevelStringLength,
   topLevelCount,
+  topLevelLiteralCount,
   topLevelKeys,
   topLevelValues,
   topLevelType,
@@ -244,5 +245,27 @@ describe("formatValueLine", () => {
 
   it("sortKeys 指定時はキーを昇順に並べ替える", () => {
     expect(formatValueLine({ b: 1, a: 2 }, { sortKeys: true })).toBe('{"a":2,"b":1}');
+  });
+});
+
+describe("topLevelLiteralCount", () => {
+  it("オブジェクトの値のうち真偽値・nullの個数を数える", () => {
+    expect(topLevelLiteralCount({ a: true, b: false, c: null, d: 1, e: "x" })).toBe(3);
+    expect(topLevelLiteralCount({})).toBe(0);
+    expect(topLevelLiteralCount({ a: 1 })).toBe(0);
+  });
+  it("配列の要素のうち真偽値・nullの個数を数える", () => {
+    expect(topLevelLiteralCount([true, null, 0, "", false])).toBe(3);
+    expect(topLevelLiteralCount([])).toBe(0);
+  });
+  it("ネストしたオブジェクト／配列の中は数えない", () => {
+    expect(topLevelLiteralCount({ a: { b: true }, c: [null] })).toBe(0);
+    expect(topLevelLiteralCount([[true], null])).toBe(1);
+  });
+  it("スカラーはエラー", () => {
+    expect(() => topLevelLiteralCount(true)).toThrow(/真偽値・nullの個数を表示できません/);
+    expect(() => topLevelLiteralCount(null)).toThrow(/真偽値・nullの個数を表示できません/);
+    expect(() => topLevelLiteralCount("text")).toThrow(/真偽値・nullの個数を表示できません/);
+    expect(() => topLevelLiteralCount(42)).toThrow(/真偽値・nullの個数を表示できません/);
   });
 });

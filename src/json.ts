@@ -95,6 +95,15 @@ export function formatValueLine(value: unknown, options: { sortKeys?: boolean } 
   return formatJson(value, { compact: true, sortKeys: options.sortKeys });
 }
 
+/** トップレベルがオブジェクトならその値、配列ならその要素のうち真偽値・nullの個数を返す。ネスト内は数えず、スカラーはエラー。 */
+export function topLevelLiteralCount(value: unknown): number {
+  if (!Array.isArray(value) && !isPlainObject(value)) {
+    throw new Error("トップレベルがオブジェクト／配列ではないため、真偽値・nullの個数を表示できません");
+  }
+  const items = Array.isArray(value) ? value : Object.values(value);
+  return items.filter((item) => typeof item === "boolean" || item === null).length;
+}
+
 /** トップレベルがオブジェクトならそのキー一覧を返す。それ以外はエラー。 */
 /** トップレベルがオブジェクトならキー数、配列なら要素数を返す。スカラーはエラー。 */
 export function topLevelCount(value: unknown): number {
