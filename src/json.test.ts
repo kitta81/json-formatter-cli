@@ -9,6 +9,7 @@ import {
   parsePath,
   sortKeysDeep,
   topLevelArrayLength,
+  topLevelCount,
   topLevelKeys,
   topLevelType,
 } from "./json.js";
@@ -176,5 +177,24 @@ describe("topLevelType", () => {
   it("JSONにない型はエラーになる", () => {
     expect(() => topLevelType(undefined)).toThrow(/想定外の型/);
     expect(() => topLevelType(() => 1)).toThrow(/想定外の型/);
+  });
+});
+
+describe("topLevelCount", () => {
+  it("オブジェクトのキー数を返す", () => {
+    expect(topLevelCount({ name: "taro", age: 20 })).toBe(2);
+    expect(topLevelCount({})).toBe(0);
+  });
+
+  it("配列の要素数を返す", () => {
+    expect(topLevelCount([1, 2, 3])).toBe(3);
+    expect(topLevelCount([])).toBe(0);
+  });
+
+  it("スカラーはエラー", () => {
+    expect(() => topLevelCount("text")).toThrow(/件数を表示できません/);
+    expect(() => topLevelCount(42)).toThrow(/件数を表示できません/);
+    expect(() => topLevelCount(null)).toThrow(/件数を表示できません/);
+    expect(() => topLevelCount(true)).toThrow(/件数を表示できません/);
   });
 });
