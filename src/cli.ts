@@ -12,6 +12,7 @@ import {
   topLevelArrayLength,
   topLevelStringLength,
   topLevelCount,
+  topLevelLiteralCount,
   topLevelKeys,
   topLevelValues,
   topLevelType,
@@ -37,6 +38,7 @@ const HELP = `JSON整形・検証CLI
   --type           トップレベルの型（object / array / string / number / boolean / null）を表示
   --count          トップレベルのキー数（オブジェクト）／要素数（配列）を表示
   --values         トップレベルの値（オブジェクト）／要素（配列）を1行1件で一覧表示
+  --literals       トップレベルの値／要素のうち真偽値・nullの個数を表示
   --get <path>     パスの値を抽出（例: --get user.name / --get items[0].id）
   --indent <n>     インデント幅（0〜10、既定2）
   -c, --compact, --minify  改行・空白なしの1行で出力（--minify は --compact の別名）
@@ -55,6 +57,7 @@ export interface CliOptions {
   type: boolean;
   count: boolean;
   values: boolean;
+  literals: boolean;
   getPath: string | undefined;
   indent: number;
   compact: boolean;
@@ -73,6 +76,7 @@ export function parseArgs(argv: string[]): CliOptions {
     type: false,
     count: false,
     values: false,
+    literals: false,
     getPath: undefined,
     indent: 2,
     compact: false,
@@ -106,6 +110,9 @@ export function parseArgs(argv: string[]): CliOptions {
         break;
       case "--values":
         options.values = true;
+        break;
+      case "--literals":
+        options.literals = true;
         break;
       case "-c":
       case "--compact":
@@ -168,11 +175,12 @@ export function parseArgs(argv: string[]): CliOptions {
     options.type,
     options.count,
     options.values,
+    options.literals,
     options.getPath !== undefined,
   ].filter(Boolean);
   if (modes.length > 1) {
     throw new Error(
-      "--check / --keys / --depth / --length / --strlen / --type / --count / --values / --get は同時に指定できません",
+      "--check / --keys / --depth / --length / --strlen / --type / --count / --values / --literals / --get は同時に指定できません",
     );
   }
   return options;
@@ -238,6 +246,9 @@ export async function main(argv: string[]): Promise<number> {
       }
       if (options.count) {
         return `${topLevelCount(value)}\n`;
+      }
+      if (options.literals) {
+        return `${topLevelLiteralCount(value)}\n`;
       }
       if (options.values) {
         const values = topLevelValues(value);
