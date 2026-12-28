@@ -4,6 +4,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import {
   formatExtracted,
+  formatValueLine,
   formatJson,
   getByPath,
   jsonDepth,
@@ -11,6 +12,7 @@ import {
   topLevelArrayLength,
   topLevelCount,
   topLevelKeys,
+  topLevelValues,
   topLevelType,
 } from "./json.js";
 import { getVersion } from "./version.js";
@@ -32,6 +34,7 @@ const HELP = `JSON整形・検証CLI
   --length         トップレベル配列の長さ（要素数）を表示
   --type           トップレベルの型（object / array / string / number / boolean / null）を表示
   --count          トップレベルのキー数（オブジェクト）／要素数（配列）を表示
+  --values         トップレベルの値（オブジェクト）／要素（配列）を1行1件で一覧表示
   --get <path>     パスの値を抽出（例: --get user.name / --get items[0].id）
   --indent <n>     インデント幅（0〜10、既定2）
   -c, --compact, --minify  改行・空白なしの1行で出力（--minify は --compact の別名）
@@ -48,6 +51,7 @@ export interface CliOptions {
   length: boolean;
   type: boolean;
   count: boolean;
+  values: boolean;
   getPath: string | undefined;
   indent: number;
   compact: boolean;
@@ -64,6 +68,7 @@ export function parseArgs(argv: string[]): CliOptions {
     length: false,
     type: false,
     count: false,
+    values: false,
     getPath: undefined,
     indent: 2,
     compact: false,
@@ -91,6 +96,9 @@ export function parseArgs(argv: string[]): CliOptions {
         break;
       case "--count":
         options.count = true;
+        break;
+      case "--values":
+        options.values = true;
         break;
       case "-c":
       case "--compact":
@@ -151,11 +159,12 @@ export function parseArgs(argv: string[]): CliOptions {
     options.length,
     options.type,
     options.count,
+    options.values,
     options.getPath !== undefined,
   ].filter(Boolean);
   if (modes.length > 1) {
     throw new Error(
-      "--check / --keys / --depth / --length / --type / --count / --get は同時に指定できません",
+      "--check / --keys / --depth / --length / --type / --count / --values / --get は同時に指定できません",
     );
   }
   return options;
@@ -218,6 +227,12 @@ export async function main(argv: string[]): Promise<number> {
       }
       if (options.count) {
         return `${topLevelCount(value)}\n`;
+      }
+      if (options.values) {
+        const values = topLevelValues(value);
+        return values.length > 0
+          ? values.map((v) => formatValueLine(v, { sortKeys: options.sortKeys })).join("\n") + "\n"
+          : "";
       }
       if (options.keys) {
         const keys = topLevelKeys(value);
