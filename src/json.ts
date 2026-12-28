@@ -101,7 +101,13 @@ export function topLevelLiteralCount(value: unknown): number {
     throw new Error("トップレベルがオブジェクト／配列ではないため、真偽値・nullの個数を表示できません");
   }
   const items = Array.isArray(value) ? value : Object.values(value);
-  return items.filter((item) => typeof item === "boolean" || item === null).length;
+  let count = 0;
+  for (const item of items) {
+    if (typeof item === "boolean" || item === null) {
+      count++;
+    }
+  }
+  return count;
 }
 
 /** トップレベルがオブジェクトならそのキー一覧を返す。それ以外はエラー。 */
