@@ -9,6 +9,7 @@ import {
   jsonDepth,
   parseJson,
   topLevelArrayLength,
+  topLevelCount,
   topLevelKeys,
   topLevelType,
 } from "./json.js";
@@ -30,6 +31,7 @@ const HELP = `JSON整形・検証CLI
   --depth          ネストの深さを表示（スカラー=0、空の{} / []=1）
   --length         トップレベル配列の長さ（要素数）を表示
   --type           トップレベルの型（object / array / string / number / boolean / null）を表示
+  --count          トップレベルのキー数（オブジェクト）／要素数（配列）を表示
   --get <path>     パスの値を抽出（例: --get user.name / --get items[0].id）
   --indent <n>     インデント幅（0〜10、既定2）
   -c, --compact, --minify  改行・空白なしの1行で出力（--minify は --compact の別名）
@@ -45,6 +47,7 @@ export interface CliOptions {
   depth: boolean;
   length: boolean;
   type: boolean;
+  count: boolean;
   getPath: string | undefined;
   indent: number;
   compact: boolean;
@@ -60,6 +63,7 @@ export function parseArgs(argv: string[]): CliOptions {
     depth: false,
     length: false,
     type: false,
+    count: false,
     getPath: undefined,
     indent: 2,
     compact: false,
@@ -84,6 +88,9 @@ export function parseArgs(argv: string[]): CliOptions {
         break;
       case "--type":
         options.type = true;
+        break;
+      case "--count":
+        options.count = true;
         break;
       case "-c":
       case "--compact":
@@ -143,10 +150,13 @@ export function parseArgs(argv: string[]): CliOptions {
     options.depth,
     options.length,
     options.type,
+    options.count,
     options.getPath !== undefined,
   ].filter(Boolean);
   if (modes.length > 1) {
-    throw new Error("--check / --keys / --depth / --length / --type / --get は同時に指定できません");
+    throw new Error(
+      "--check / --keys / --depth / --length / --type / --count / --get は同時に指定できません",
+    );
   }
   return options;
 }
@@ -205,6 +215,9 @@ export async function main(argv: string[]): Promise<number> {
       }
       if (options.type) {
         return `${topLevelType(value)}\n`;
+      }
+      if (options.count) {
+        return `${topLevelCount(value)}\n`;
       }
       if (options.keys) {
         const keys = topLevelKeys(value);

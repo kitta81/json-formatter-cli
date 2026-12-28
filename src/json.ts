@@ -66,6 +66,17 @@ export function topLevelArrayLength(value: unknown): number {
 }
 
 /** トップレベルがオブジェクトならそのキー一覧を返す。それ以外はエラー。 */
+/** トップレベルがオブジェクトならキー数、配列なら要素数を返す。スカラーはエラー。 */
+export function topLevelCount(value: unknown): number {
+  if (Array.isArray(value)) {
+    return value.length;
+  }
+  if (isPlainObject(value)) {
+    return Object.keys(value).length;
+  }
+  throw new Error("トップレベルがオブジェクト／配列ではないため、件数を表示できません");
+}
+
 export function topLevelKeys(value: unknown): string[] {
   if (!isPlainObject(value)) {
     throw new Error("トップレベルがオブジェクトではないため、キーを一覧できません");
